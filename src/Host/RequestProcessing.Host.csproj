@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>RequestProcessing.Host</RootNamespace>
+    <AssemblyName>RequestProcessing.Host</AssemblyName>
+    <RunWorkingDirectory>$(MSBuildProjectDirectory)/../..</RunWorkingDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Workflow/src/RequestProcessing.Core.Workflow/RequestProcessing.Core.Workflow.csproj" />
+    <ProjectReference Include="../Core/Workflow/src/RequestProcessing.Core.Workflow.WorkflowCoreAdapter/RequestProcessing.Core.Workflow.WorkflowCoreAdapter.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Support/board.html;Support/board.css;Support/board.js" LogicalName="Support.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../docs/contracts/workflow/v1/cases/inspection.json" LogicalName="Support.inspection.json" />
+    <EmbeddedResource Include="Authoring/studio.html;Authoring/studio.css;Authoring/studio.js" LogicalName="Studio.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../docs/contracts/workflow/v1/examples/publication.json" LogicalName="Studio.publication.json" />
+  </ItemGroup>
+</Project>

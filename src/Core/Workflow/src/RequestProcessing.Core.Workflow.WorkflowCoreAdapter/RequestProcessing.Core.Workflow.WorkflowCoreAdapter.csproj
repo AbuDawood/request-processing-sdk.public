@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RequestProcessing.Core.Workflow.WorkflowCoreAdapter</RootNamespace>
+    <AssemblyName>RequestProcessing.Core.Workflow.WorkflowCoreAdapter</AssemblyName>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RequestProcessing.Core.Workflow/RequestProcessing.Core.Workflow.csproj" />
+    <InternalsVisibleTo Include="RequestProcessing.Core.Workflow.IntegrationTests.Recovery.NativeRestartWorker" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="WorkflowCore" Version="3.23.0" />
+    <PackageReference Include="WorkflowCore.Persistence.SqlServer" Version="3.23.0" />
+  </ItemGroup>
+</Project>

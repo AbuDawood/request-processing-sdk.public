@@ -1,0 +1,16 @@
+language: workflow/1
+machine:
+  id: transfer
+  version: 1
+  start: waiting
+  slots: { reserve: finance.reserve@1 }
+  states:
+    waiting:
+      request: reserve
+      when: { reserved: done }
+    done: { end: true }
+releases:
+  - id: finance.transfer
+    version: 1
+    use: transfer@1
+    bind: { reserve: finance.reserve-http@1 }

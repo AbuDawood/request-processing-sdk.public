@@ -1,0 +1,286 @@
+{
+  "contracts": {
+    "review.route@2": {
+      "mode": "entry",
+      "complete": [
+        "primaryAssigned",
+        "fallbackAssigned"
+      ],
+      "provides": [
+        "assignedAt",
+        "roundStartedAt",
+        "taskId",
+        "assignmentRef",
+        "assignmentRevision",
+        "targetType",
+        "targetRef"
+      ],
+      "assignmentTypes": {
+        "primaryAssigned": "User",
+        "fallbackAssigned": "CandidatePool"
+      }
+    },
+    "review.access@2": {
+      "mode": "authorize",
+      "answers": [
+        "allowed",
+        "denied",
+        "unavailable"
+      ],
+      "requires": [
+        "taskId",
+        "assignmentRef",
+        "assignmentRevision",
+        "actorRef",
+        "attemptId",
+        "action"
+      ]
+    },
+    "review.decide@2": {
+      "mode": "interactive",
+      "answers": [
+        "accepted",
+        "refused",
+        "conflict",
+        "unknown"
+      ],
+      "facts": [
+        "ownerApproved",
+        "ownerRejected",
+        "ownerReturned"
+      ],
+      "actions": [
+        "approve",
+        "reject",
+        "return"
+      ]
+    },
+    "review.remind@2": {
+      "mode": "background",
+      "receiptOnly": true
+    },
+    "review.escalate@2": {
+      "mode": "background",
+      "progress": [
+        "transferDeferred"
+      ],
+      "complete": [
+        "transferApplied",
+        "transferSuperseded"
+      ],
+      "providesOnApplied": [
+        "taskId",
+        "assignmentRef",
+        "assignmentRevision",
+        "targetType",
+        "targetRef",
+        "assignedAt"
+      ],
+      "assignmentTypes": {
+        "transferApplied": "CandidatePool"
+      }
+    },
+    "follow-up.raise@1": {
+      "mode": "background",
+      "receiptOnly": true
+    }
+  },
+  "calendars": {
+    "example.portal@1": {
+      "zone": "Africa/Nairobi",
+      "workingWeek": [
+        "Sun",
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu"
+      ],
+      "holidays": [
+        "2026-12-13"
+      ],
+      "purpose": "Synthetic holiday for the example only"
+    }
+  },
+  "bindings": {
+    "support.notify-lead@1": "follow-up.raise@1",
+    "example.route-permission@2": "review.route@2",
+    "example.authorize-permission@2": "review.access@2",
+    "attendance.decide-permission@2": "review.decide@2",
+    "example.remind-manager@2": "review.remind@2",
+    "example.route-device@2": "review.route@2",
+    "example.authorize-device@2": "review.access@2",
+    "profile.decide-device@2": "review.decide@2",
+    "example.route-presence@2": "review.route@2",
+    "example.authorize-presence@2": "review.access@2",
+    "attendance.decide-presence@2": "review.decide@2",
+    "example.route-example@2": "review.route@2",
+    "example.authorize-example@2": "review.access@2",
+    "example-owner.decide-example@2": "review.decide@2",
+    "example.transfer-overdue@2": "review.escalate@2"
+  },
+  "profiles": {
+    "editorial.article": {
+      "machine": "publication@1",
+      "approvedBindings": {},
+      "enabledTimers": []
+    },
+    "support.ticket": {
+      "machine": "follow-up@1",
+      "approvedBindings": {
+        "escalate": "support.notify-lead@1"
+      },
+      "enabledTimers": [
+        "deadline"
+      ],
+      "deadlineRangeSeconds": [
+        14400,
+        14400
+      ]
+    },
+    "attendance.permission": {
+      "machine": "human-review@2",
+      "approvedBindings": {
+        "route": "example.route-permission@2",
+        "access": "example.authorize-permission@2",
+        "decide": "attendance.decide-permission@2",
+        "remind": "example.remind-manager@2"
+      },
+      "enabledTimers": [
+        "reminder"
+      ],
+      "decision": {
+        "rejectReasonMax": 500,
+        "allowReturn": false
+      },
+      "eligibleRoutes": [
+        "primaryAssigned",
+        "fallbackAssigned"
+      ],
+      "reminderDays": [
+        1
+      ],
+      "calendar": "example.portal@1",
+      "poolPolicy": "example.attendance-follow-up@1"
+    },
+    "profile.device-registration": {
+      "machine": "human-review@2",
+      "approvedBindings": {
+        "route": "example.route-device@2",
+        "access": "example.authorize-device@2",
+        "decide": "profile.decide-device@2"
+      },
+      "enabledTimers": [],
+      "decision": {
+        "rejectReasonMax": 300,
+        "allowReturn": false
+      },
+      "eligibleRoutes": [
+        "fallbackAssigned"
+      ],
+      "poolPolicy": "example.device-admins@1"
+    },
+    "attendance.presence": {
+      "machine": "human-review@2",
+      "approvedBindings": {
+        "route": "example.route-presence@2",
+        "access": "example.authorize-presence@2",
+        "decide": "attendance.decide-presence@2"
+      },
+      "enabledTimers": [],
+      "decision": {
+        "rejectReasonMax": 300,
+        "allowReturn": false
+      },
+      "eligibleRoutes": [
+        "primaryAssigned",
+        "fallbackAssigned"
+      ],
+      "poolPolicy": "example.presence-admins@1"
+    },
+    "example.timed-review": {
+      "machine": "human-review@2",
+      "approvedBindings": {
+        "route": "example.route-example@2",
+        "access": "example.authorize-example@2",
+        "decide": "example-owner.decide-example@2",
+        "escalate": "example.transfer-overdue@2"
+      },
+      "enabledTimers": [
+        "deadline"
+      ],
+      "decision": {
+        "rejectReasonMax": 300,
+        "allowReturn": true
+      },
+      "eligibleRoutes": [
+        "primaryAssigned",
+        "fallbackAssigned"
+      ],
+      "deadlineRangeSeconds": [
+        14400,
+        259200
+      ],
+      "poolPolicy": "example.example-admins@1"
+    }
+  },
+  "facts": {
+    "publication@1": {
+      "editor": [
+        "submit",
+        "revise",
+        "accept"
+      ]
+    },
+    "follow-up@1": {
+      "ticketOwner": [
+        "resolved"
+      ]
+    },
+    "human-review@2": {
+      "businessOwner": [
+        "ownerApproved",
+        "ownerRejected",
+        "ownerCancelled",
+        "ownerReturned",
+        "ownerResubmitted"
+      ],
+      "assignmentOwner": [
+        "assignmentChanged"
+      ]
+    }
+  },
+  "poolPolicies": {
+    "example.attendance-follow-up@1": {
+      "permission": "Permission.Decide",
+      "scope": "OrganizationalUnit",
+      "exclude": [
+        "subject",
+        "requester"
+      ]
+    },
+    "example.device-admins@1": {
+      "permission": "DeviceRequest.Decide",
+      "scope": "OrganizationalUnit",
+      "exclude": [
+        "subject",
+        "requester"
+      ]
+    },
+    "example.presence-admins@1": {
+      "permission": "Presence.Decide",
+      "scope": "OrganizationalUnit",
+      "exclude": [
+        "subject",
+        "requester"
+      ]
+    },
+    "example.example-admins@1": {
+      "permission": "ExampleRequest.Decide",
+      "scope": "OrganizationalUnit",
+      "exclude": [
+        "subject",
+        "requester"
+      ]
+    }
+  }
+}

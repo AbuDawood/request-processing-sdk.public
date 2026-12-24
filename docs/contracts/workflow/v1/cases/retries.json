@@ -1,0 +1,66 @@
+{
+  "format": "workflow-retry-examples/1",
+  "synthetic": true,
+  "release": "attendance.presence@2",
+  "operationPolicies": {
+    "route": "routing-read@1",
+    "decide": "human-once@1"
+  },
+  "policies": {
+    "routing-read@1": {
+      "maxAttempts": 2, "attemptTimeoutSeconds": 5, "windowSeconds": 30,
+      "eligibleCodes": ["delivery.transient"],
+      "baseDelaySeconds": 10, "maxJitterSeconds": 2, "capSeconds": 12
+    },
+    "human-once@1": {
+      "maxAttempts": 1, "attemptTimeoutSeconds": 5, "windowSeconds": 5,
+      "eligibleCodes": []
+    }
+  },
+  "operations": [
+    {
+      "runId": "R-19", "visit": 1, "slot": "route", "operationId": "Q-19",
+      "policy": "routing-read@1", "issueId": "E-19",
+      "attempts": [
+        {
+          "number": 1, "startedAt": "2026-12-14T08:12:01Z", "endedAt": "2026-12-14T08:12:03Z",
+          "outcome": "delivery.transient", "decision": "schedule",
+          "jitterSeconds": 0, "nextRetryAt": "2026-12-14T08:12:13Z"
+        },
+        {
+          "number": 2, "startedAt": "2026-12-14T08:12:13Z", "endedAt": "2026-12-14T08:12:15Z",
+          "outcome": "delivery.transient", "decision": "stop", "reason": "attempt-limit"
+        }
+      ],
+      "expected": {"retries": 1, "disposition": "exhausted", "issueOpen": true}
+    },
+    {
+      "runId": "R-17", "visit": 2, "slot": "decide", "operationId": "D-17",
+      "policy": "human-once@1", "issueId": "E-17",
+      "attempts": [
+        {
+          "number": 1, "startedAt": "2026-12-14T08:15:00Z", "endedAt": "2026-12-14T08:15:05Z",
+          "outcome": "decision.uncertain", "decision": "reconcile", "reason": "unknown-effect"
+        }
+      ],
+      "resolution": {"at": "2026-12-14T08:15:30Z", "evidence": "owner-receipt", "ownerRevision": 10},
+      "expected": {"retries": 0, "disposition": "confirmed", "issueOpen": false}
+    },
+    {
+      "runId": "R-20", "visit": 1, "slot": "route", "operationId": "Q-20",
+      "policy": "routing-read@1", "issueId": "E-20",
+      "attempts": [
+        {
+          "number": 1, "startedAt": "2026-12-14T08:16:00Z", "endedAt": "2026-12-14T08:16:02Z",
+          "outcome": "delivery.transient", "decision": "schedule",
+          "jitterSeconds": 2, "nextRetryAt": "2026-12-14T08:16:14Z"
+        },
+        {
+          "number": 2, "startedAt": "2026-12-14T08:16:14Z", "endedAt": "2026-12-14T08:16:15Z",
+          "outcome": "primaryAssigned", "decision": "finish"
+        }
+      ],
+      "expected": {"retries": 1, "disposition": "recovered", "issueOpen": false}
+    }
+  ]
+}

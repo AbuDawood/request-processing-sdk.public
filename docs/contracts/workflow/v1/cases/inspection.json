@@ -1,0 +1,115 @@
+{
+  "format": "workflow-inspection-examples/1",
+  "synthetic": true,
+  "scope": "portal",
+  "requestType": "attendance.presence",
+  "definitionId": "attendance.presence",
+  "release": "attendance.presence@2",
+  "machine": "human-review@2",
+  "purpose": "review",
+  "runs": [
+    {
+      "runId": "R-17",
+      "placementGeneration": 6,
+      "observations": [
+        {
+          "sequence": 1, "runRevision": 1, "at": "2026-12-14T08:00:00Z",
+          "visit": 1, "node": "routing", "status": "queued",
+          "operationId": "Q-17", "taskId": "T1", "openIssues": []
+        },
+        {
+          "sequence": 2, "runRevision": 1, "at": "2026-12-14T08:00:01Z",
+          "visit": 1, "node": "routing", "status": "running",
+          "operationId": "Q-17", "attempt": 1, "taskId": "T1", "openIssues": []
+        },
+        {
+          "sequence": 3, "runRevision": 2, "at": "2026-12-14T08:00:02Z",
+          "visit": 2, "node": "fallback", "status": "awaiting",
+          "waitKind": "human", "dueAt": null, "taskId": "T1", "openIssues": []
+        },
+        {
+          "sequence": 4, "runRevision": 2, "at": "2026-12-14T08:15:00Z",
+          "visit": 2, "node": "fallback", "status": "awaiting",
+          "waitKind": "operation", "operationId": "D-17", "taskId": "T1", "openIssues": []
+        },
+        {
+          "sequence": 5, "runRevision": 2, "at": "2026-12-14T08:15:05Z",
+          "visit": 2, "node": "fallback", "status": "blocked",
+          "operationId": "D-17", "taskId": "T1", "openIssues": ["E-17"]
+        },
+        {
+          "sequence": 6, "runRevision": 3, "at": "2026-12-14T08:15:30Z",
+          "visit": 3, "node": "rejected", "status": "completed",
+          "ownerRevision": 10, "taskId": null, "openIssues": []
+        }
+      ],
+      "issues": [
+        {
+          "issueId": "E-17", "visit": 2, "operationId": "D-17",
+          "code": "decision.uncertain", "severity": "error",
+          "safeMessage": "Awaiting confirmation of the original decision.",
+          "correlationId": "C-17",
+          "history": [
+            {"sequence": 5, "event": "opened", "attempt": 1},
+            {"sequence": 6, "event": "resolved", "evidence": "owner-receipt", "ownerRevision": 10}
+          ]
+        }
+      ]
+    },
+    {
+      "runId": "R-19",
+      "placementGeneration": 7,
+      "observations": [
+        {
+          "sequence": 1, "runRevision": 1, "at": "2026-12-14T08:12:00Z",
+          "visit": 1, "node": "routing", "status": "queued",
+          "operationId": "Q-19", "taskId": "T1", "openIssues": []
+        },
+        {
+          "sequence": 2, "runRevision": 1, "at": "2026-12-14T08:12:01Z",
+          "visit": 1, "node": "routing", "status": "running",
+          "operationId": "Q-19", "attempt": 1, "taskId": "T1", "openIssues": []
+        },
+        {
+          "sequence": 3, "runRevision": 1, "at": "2026-12-14T08:12:03Z",
+          "visit": 1, "node": "routing", "status": "retrying",
+          "operationId": "Q-19", "attempt": 1, "nextRetryAt": "2026-12-14T08:12:13Z",
+          "taskId": "T1", "openIssues": ["E-19"]
+        },
+        {
+          "sequence": 4, "runRevision": 1, "at": "2026-12-14T08:12:13Z",
+          "visit": 1, "node": "routing", "status": "running",
+          "operationId": "Q-19", "attempt": 2, "taskId": "T1", "openIssues": ["E-19"]
+        },
+        {
+          "sequence": 5, "runRevision": 1, "at": "2026-12-14T08:12:15Z",
+          "visit": 1, "node": "routing", "status": "failed",
+          "operationId": "Q-19", "attempt": 2, "taskId": "T1", "openIssues": ["E-19"]
+        }
+      ],
+      "issues": [
+        {
+          "issueId": "E-19", "visit": 1, "operationId": "Q-19",
+          "code": "operation.exhausted", "severity": "error",
+          "safeMessage": "The routing query failed on its final allowed attempt.",
+          "correlationId": "C-19",
+          "history": [
+            {"sequence": 3, "event": "opened", "attempt": 1, "code": "delivery.transient"},
+            {"sequence": 5, "event": "updated", "attempt": 2, "code": "operation.exhausted"}
+          ]
+        }
+      ]
+    }
+  ],
+  "expectedQueries": [
+    {"asOf": "2026-12-14T08:12:05Z", "status": "retrying", "runs": ["R-19"]},
+    {"asOf": "2026-12-14T08:13:00Z", "status": "awaiting", "waitKind": "human", "runs": ["R-17"]},
+    {"asOf": "2026-12-14T08:15:02Z", "status": "awaiting", "waitKind": "operation", "runs": ["R-17"], "expectedStatusAgeSeconds": 900, "expectedWaitAgeSeconds": 2},
+    {"asOf": "2026-12-14T08:15:02Z", "status": "awaiting", "waitKind": "operation", "waitLongerThanSeconds": 60, "runs": []},
+    {"asOf": "2026-12-14T08:15:10Z", "status": "blocked", "runs": ["R-17"]},
+    {"asOf": "2026-12-14T08:16:00Z", "status": "blocked", "runs": []},
+    {"asOf": "2026-12-14T08:16:00Z", "status": "failed", "runs": ["R-19"]},
+    {"asOf": "2026-12-14T08:16:00Z", "status": "completed", "runs": ["R-17"]},
+    {"asOf": "2026-12-14T08:16:00Z", "hasOpenIssue": true, "runs": ["R-19"]}
+  ]
+}

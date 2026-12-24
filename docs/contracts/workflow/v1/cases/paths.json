@@ -1,0 +1,243 @@
+[
+  {
+    "id": "P01",
+    "title": "A pure machine can revisit draft",
+    "release": "editorial.article@1",
+    "steps": [
+      {"start":true,"state":"draft","issue":[],"disposition":"applied"},
+      {"signal":"submit","state":"review","issue":[],"disposition":"applied"},
+      {"signal":"revise","state":"draft","issue":[],"disposition":"applied"},
+      {"signal":"submit","state":"review","issue":[],"disposition":"applied"},
+      {"signal":"accept","state":"published","issue":[],"disposition":"applied"}
+    ]
+  },
+  {
+    "id": "P02",
+    "title": "Unknown transition leaves the current state intact",
+    "release": "editorial.article@1",
+    "steps": [
+      {"start":true,"state":"draft","issue":[],"disposition":"applied"},
+      {"signal":"accept","state":"draft","issue":[],"disposition":"unhandled"}
+    ]
+  },
+  {
+    "id": "P03",
+    "title": "Notification keeps the same responsibility",
+    "release": "support.ticket@1",
+    "steps": [
+      {"start":true,"state":"waiting","issue":[],"disposition":"applied"},
+      {"timer":"deadline","state":"waiting","issue":["escalate"],"disposition":"applied"},
+      {"timer":"deadline","state":"waiting","issue":[],"disposition":"consumed"},
+      {"signal":"resolved","state":"done","issue":[],"disposition":"applied"}
+    ]
+  },
+  {
+    "id": "P04",
+    "title": "A terminal wait cannot fire",
+    "release": "support.ticket@1",
+    "steps": [
+      {"start":true,"state":"waiting","issue":[],"disposition":"applied"},
+      {"signal":"resolved","state":"done","issue":[],"disposition":"applied"},
+      {"timer":"deadline","state":"done","issue":[],"disposition":"closed"}
+    ]
+  },
+  {
+    "id": "P05",
+    "title": "Manager receives only one reminder",
+    "release": "attendance.permission@2",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"timer":"reminder","state":"primary","issue":["remind"],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"timer":"reminder","state":"primary","issue":[],"disposition":"consumed","openTask":"T1","assignment":"primary"},
+      {"timer":"deadline","state":"primary","issue":[],"disposition":"disabled","openTask":"T1","assignment":"primary"},
+      {"signal":"ownerApproved","state":"approved","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P06",
+    "title": "No manager means direct fallback without a manager reminder",
+    "release": "attendance.permission@2",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"fallbackAssigned","state":"fallback","issue":[],"disposition":"applied","openTask":"T1","assignment":"fallback"},
+      {"timer":"reminder","state":"fallback","issue":[],"disposition":"disabled","openTask":"T1","assignment":"fallback"},
+      {"signal":"ownerRejected","state":"rejected","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P07",
+    "title": "Unsupported return requires reconciliation",
+    "release": "attendance.permission@2",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"signal":"ownerReturned","state":"primary","issue":[],"disposition":"reconcile","openTask":"T1","assignment":"primary"}
+    ]
+  },
+  {
+    "id": "P08",
+    "title": "Device approval starts with an administrator",
+    "release": "profile.device-registration@2",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"fallbackAssigned","state":"fallback","issue":[],"disposition":"applied","openTask":"T1","assignment":"fallback"},
+      {"signal":"ownerApproved","state":"approved","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P09",
+    "title": "A device cannot be sent to primary",
+    "release": "profile.device-registration@2",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"routing","issue":[],"disposition":"reconcile","openTask":"T1","assignment":null}
+    ]
+  },
+  {
+    "id": "P10",
+    "title": "Presence has no countdown",
+    "release": "attendance.presence@2",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"timer":"deadline","state":"primary","issue":[],"disposition":"disabled","openTask":"T1","assignment":"primary"},
+      {"signal":"ownerApproved","state":"approved","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P11",
+    "title": "Transfer is confirmed before fallback can act",
+    "release": "example.timed-review@3",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"timer":"deadline","state":"transferring","issue":["escalate"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"transferApplied","state":"fallback","issue":[],"disposition":"applied","openTask":"T1","assignment":"fallback"},
+      {"signal":"ownerApproved","state":"approved","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P12",
+    "title": "One transfer survives deferral",
+    "release": "example.timed-review@3",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"timer":"deadline","state":"transferring","issue":["escalate"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"transferDeferred","state":"deferred","issue":[],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"transferApplied","state":"fallback","issue":[],"disposition":"applied","openTask":"T1","assignment":"fallback"},
+      {"signal":"ownerRejected","state":"rejected","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P13",
+    "title": "A prior owner decision resolves a deferred transfer",
+    "release": "example.timed-review@3",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"timer":"deadline","state":"transferring","issue":["escalate"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"transferDeferred","state":"deferred","issue":[],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"ownerApproved","state":"approved","issue":[],"disposition":"applied","openTask":null,"assignment":null},
+      {"signal":"transferApplied","state":"approved","issue":[],"disposition":"closed","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P14",
+    "title": "A superseded transfer resolves the current route again",
+    "release": "example.timed-review@3",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"timer":"deadline","state":"transferring","issue":["escalate"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"transferSuperseded","state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"fallbackAssigned","state":"fallback","issue":[],"disposition":"applied","openTask":"T1","assignment":"fallback"},
+      {"signal":"ownerCancelled","state":"cancelled","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P15",
+    "title": "Correction waits for resubmission",
+    "release": "example.timed-review@3",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"signal":"ownerReturned","state":"correction","issue":[],"disposition":"applied","openTask":null,"assignment":null},
+      {"signal":"ownerApproved","state":"correction","issue":[],"disposition":"reconcile","openTask":null,"assignment":null},
+      {"signal":"ownerResubmitted","state":"routing","issue":["route"],"disposition":"applied","openTask":"T2","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T2","assignment":"primary"},
+      {"signal":"ownerApproved","state":"approved","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P16",
+    "title": "Owner may cancel a returned item",
+    "release": "example.timed-review@3",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"fallbackAssigned","state":"fallback","issue":[],"disposition":"applied","openTask":"T1","assignment":"fallback"},
+      {"signal":"ownerReturned","state":"correction","issue":[],"disposition":"applied","openTask":null,"assignment":null},
+      {"signal":"ownerCancelled","state":"cancelled","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P17",
+    "title": "A replacement assignment retires an in-flight transfer",
+    "release": "example.timed-review@3",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"timer":"deadline","state":"transferring","issue":["escalate"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"assignmentChanged","state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"timer":"deadline","state":"transferring","issue":["escalate"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"transferApplied","state":"fallback","issue":[],"disposition":"applied","openTask":"T1","assignment":"fallback"},
+      {"signal":"ownerApproved","state":"approved","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P18",
+    "title": "A later owner cancellation leaves the completed review closed",
+    "release": "profile.device-registration@2",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"fallbackAssigned","state":"fallback","issue":[],"disposition":"applied","openTask":"T1","assignment":"fallback"},
+      {"signal":"ownerApproved","state":"approved","issue":[],"disposition":"applied","openTask":null,"assignment":null},
+      {"signal":"ownerCancelled","state":"approved","issue":[],"disposition":"closed","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P19",
+    "title": "A 48-hour release uses its own deadline",
+    "release": "example.timed-review@4",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"primaryAssigned","state":"primary","issue":[],"disposition":"applied","openTask":"T1","assignment":"primary"},
+      {"timer":"deadline","state":"transferring","issue":["escalate"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"transferDeferred","state":"deferred","issue":[],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"ownerCancelled","state":"cancelled","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P20",
+    "title": "Cancellation takes precedence over a delayed route result",
+    "release": "attendance.permission@2",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"ownerCancelled","state":"cancelled","issue":[],"disposition":"applied","openTask":null,"assignment":null},
+      {"signal":"primaryAssigned","state":"cancelled","issue":[],"disposition":"closed","openTask":null,"assignment":null}
+    ]
+  },
+  {
+    "id": "P21",
+    "title": "An assignment revision can supersede an unresolved route",
+    "release": "example.timed-review@3",
+    "steps": [
+      {"start":true,"state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"assignmentChanged","state":"routing","issue":["route"],"disposition":"applied","openTask":"T1","assignment":null},
+      {"signal":"fallbackAssigned","state":"fallback","issue":[],"disposition":"applied","openTask":"T1","assignment":"fallback"},
+      {"signal":"ownerApproved","state":"approved","issue":[],"disposition":"applied","openTask":null,"assignment":null}
+    ]
+  }
+]

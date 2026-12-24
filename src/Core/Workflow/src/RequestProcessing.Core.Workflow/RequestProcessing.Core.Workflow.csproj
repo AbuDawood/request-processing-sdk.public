@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RequestProcessing.Core.Workflow</RootNamespace>
+    <AssemblyName>RequestProcessing.Core.Workflow</AssemblyName>
+    <WorkflowSourceBuiltSchema Condition="'$(WorkflowSourceBuiltSchema)' == ''">false</WorkflowSourceBuiltSchema>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RequestProcessing.Core.Workflow.Triggers" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+    <PackageReference Include="JsonSchema.Net" Version="9.7.3" Condition="'$(WorkflowSourceBuiltSchema)' == 'false'" />
+    <AssemblyMetadata Include="WorkflowSourceBuiltSchema" Value="$(WorkflowSourceBuiltSchema)" />
+    <EmbeddedResource Include="../../../../../docs/contracts/workflow/v1/workflow-v1.schema.json" LogicalName="workflow-v1.schema.json" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(WorkflowSourceBuiltSchema)' == 'true'">
+    <PackageReference Include="Humanizer.Core" Version="3.0.10" />
+    <!-- Keep the reviewed build packages private. Copy their assemblies through project references. -->
+    <PackageReference Include="RequestProcessing.SourceBuild.Json.More.Net" Version="[3.1.1]" PrivateAssets="all" GeneratePathProperty="true" ExcludeAssets="all" />
+    <PackageReference Include="RequestProcessing.SourceBuild.JsonPointer.Net" Version="[7.1.1]" PrivateAssets="all" GeneratePathProperty="true" ExcludeAssets="all" />
+    <PackageReference Include="RequestProcessing.SourceBuild.JsonSchema.Net" Version="[9.7.3]" PrivateAssets="all" GeneratePathProperty="true" ExcludeAssets="all" />
+    <SchemaRuntime Include="$(PkgRequestProcessing_SourceBuild_Json_More_Net)/lib/net10.0/Json.More.dll" />
+    <SchemaRuntime Include="$(PkgRequestProcessing_SourceBuild_JsonPointer_Net)/lib/net10.0/JsonPointer.Net.dll" />
+    <SchemaRuntime Include="$(PkgRequestProcessing_SourceBuild_JsonSchema_Net)/lib/net10.0/JsonSchema.Net.dll" />
+    <Reference Include="@(SchemaRuntime)" Private="true" />
+    <None Include="@(SchemaRuntime)" Pack="true" PackagePath="lib/$(TargetFramework)/" />
+    <None Include="$(PkgRequestProcessing_SourceBuild_JsonSchema_Net)/LICENSE"
+          Pack="true" PackagePath="licenses/json-everything/" />
+    <None Update="RequestProcessing.Core.Workflow.targets" Pack="true" PackagePath="buildTransitive/" />
+    <!-- NuGet compiles consumers against the SDK surface and supplies the schema DLLs only at run time. -->
+    <None Include="$(BaseIntermediateOutputPath)$(Configuration)/$(TargetFramework)/ref/$(AssemblyName).dll"
+          Pack="true" PackagePath="ref/$(TargetFramework)/" />
+    <None Include="$(OutputPath)$(AssemblyName).xml" Pack="true" PackagePath="ref/$(TargetFramework)/" />
+  </ItemGroup>
+  <Target Name="ValidateSchemaSelection" BeforeTargets="CoreCompile;GenerateNuspec">
+    <Error Condition="'$(WorkflowSourceBuiltSchema)' != 'true' and '$(WorkflowSourceBuiltSchema)' != 'false'"
+           Text="WorkflowSourceBuiltSchema must be true or false." />
+  </Target>
+</Project>

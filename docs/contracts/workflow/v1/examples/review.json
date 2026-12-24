@@ -1,0 +1,258 @@
+{
+  "language": "workflow/1",
+  "machine": {
+    "id": "human-review",
+    "version": 2,
+    "start": "routing",
+    "slots": {
+      "route": "review.route@2",
+      "access": "review.access@2",
+      "decide": "review.decide@2",
+      "remind": "review.remind@2",
+      "escalate": "review.escalate@2"
+    },
+    "tasks": {
+      "review": {
+        "resolve": "route",
+        "assignments": {
+          "primary": {
+            "type": "User"
+          },
+          "fallback": {
+            "type": "CandidatePool"
+          }
+        },
+        "actions": [
+          "approve",
+          "reject",
+          "return"
+        ],
+        "authorize": "access",
+        "request": "decide"
+      }
+    },
+    "interrupts": [
+      {
+        "from": [
+          "routing",
+          "primary",
+          "transferring",
+          "deferred",
+          "fallback"
+        ],
+        "when": {
+          "ownerApproved": "approved",
+          "ownerRejected": "rejected",
+          "ownerReturned": "correction"
+        }
+      },
+      {
+        "from": [
+          "routing",
+          "primary",
+          "transferring",
+          "deferred",
+          "fallback",
+          "correction"
+        ],
+        "when": {
+          "ownerCancelled": "cancelled"
+        }
+      }
+    ],
+    "states": {
+      "routing": {
+        "task": {
+          "use": "review"
+        },
+        "request": "route",
+        "when": {
+          "primaryAssigned": "primary",
+          "fallbackAssigned": "fallback",
+          "assignmentChanged": "routing"
+        }
+      },
+      "primary": {
+        "task": {
+          "use": "review",
+          "assignment": "primary"
+        },
+        "timers": {
+          "reminder": {
+            "request": "remind"
+          },
+          "deadline": {
+            "request": "escalate",
+            "go": "transferring"
+          }
+        },
+        "when": {
+          "assignmentChanged": "routing"
+        }
+      },
+      "transferring": {
+        "task": {
+          "use": "review"
+        },
+        "when": {
+          "transferApplied": "fallback",
+          "transferSuperseded": "routing",
+          "transferDeferred": "deferred",
+          "assignmentChanged": "routing"
+        }
+      },
+      "deferred": {
+        "task": {
+          "use": "review"
+        },
+        "when": {
+          "transferApplied": "fallback",
+          "transferSuperseded": "routing",
+          "assignmentChanged": "routing"
+        }
+      },
+      "fallback": {
+        "task": {
+          "use": "review",
+          "assignment": "fallback"
+        },
+        "when": {
+          "assignmentChanged": "routing"
+        }
+      },
+      "correction": {
+        "when": {
+          "ownerResubmitted": "routing"
+        }
+      },
+      "approved": {
+        "end": true
+      },
+      "rejected": {
+        "end": true
+      },
+      "cancelled": {
+        "end": true
+      }
+    }
+  },
+  "releases": [
+    {
+      "id": "attendance.permission",
+      "version": 2,
+      "use": "human-review@2",
+      "bind": {
+        "route": "example.route-permission@2",
+        "access": "example.authorize-permission@2",
+        "decide": "attendance.decide-permission@2",
+        "remind": "example.remind-manager@2"
+      },
+      "timers": {
+        "reminder": {
+          "anchor": "assignedAt",
+          "workingDays": 1,
+          "calendar": "example.portal@1"
+        }
+      },
+      "with": {
+        "route": {
+          "poolPolicy": "example.attendance-follow-up@1"
+        },
+        "decide": {
+          "rejectReasonMax": 500,
+          "allowReturn": false
+        }
+      }
+    },
+    {
+      "id": "profile.device-registration",
+      "version": 2,
+      "use": "human-review@2",
+      "bind": {
+        "route": "example.route-device@2",
+        "access": "example.authorize-device@2",
+        "decide": "profile.decide-device@2"
+      },
+      "with": {
+        "route": {
+          "poolPolicy": "example.device-admins@1"
+        },
+        "decide": {
+          "rejectReasonMax": 300,
+          "allowReturn": false
+        }
+      }
+    },
+    {
+      "id": "attendance.presence",
+      "version": 2,
+      "use": "human-review@2",
+      "bind": {
+        "route": "example.route-presence@2",
+        "access": "example.authorize-presence@2",
+        "decide": "attendance.decide-presence@2"
+      },
+      "with": {
+        "route": {
+          "poolPolicy": "example.presence-admins@1"
+        },
+        "decide": {
+          "rejectReasonMax": 300,
+          "allowReturn": false
+        }
+      }
+    },
+    {
+      "id": "example.timed-review",
+      "version": 3,
+      "use": "human-review@2",
+      "bind": {
+        "route": "example.route-example@2",
+        "access": "example.authorize-example@2",
+        "decide": "example-owner.decide-example@2",
+        "escalate": "example.transfer-overdue@2"
+      },
+      "timers": {
+        "deadline": {
+          "anchor": "roundStartedAt",
+          "elapsed": "PT24H"
+        }
+      },
+      "with": {
+        "route": {
+          "poolPolicy": "example.example-admins@1"
+        },
+        "decide": {
+          "rejectReasonMax": 300,
+          "allowReturn": true
+        }
+      }
+    },
+    {
+      "id": "example.timed-review",
+      "version": 4,
+      "use": "human-review@2",
+      "bind": {
+        "route": "example.route-example@2",
+        "access": "example.authorize-example@2",
+        "decide": "example-owner.decide-example@2",
+        "escalate": "example.transfer-overdue@2"
+      },
+      "timers": {
+        "deadline": {
+          "anchor": "roundStartedAt",
+          "elapsed": "PT48H"
+        }
+      },
+      "with": {
+        "route": {
+          "poolPolicy": "example.example-admins@1"
+        },
+        "decide": {
+          "rejectReasonMax": 300,
+          "allowReturn": true
+        }
+      }
+    }
+  ]
+}

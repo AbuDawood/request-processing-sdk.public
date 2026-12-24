@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RequestProcessing.Core.Workflow.Triggers</RootNamespace>
+    <AssemblyName>RequestProcessing.Core.Workflow.Triggers</AssemblyName>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../../Messaging/README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RequestProcessing.Core.Workflow/RequestProcessing.Core.Workflow.csproj" />
+    <ProjectReference Include="../../../../Core/Messaging/src/RequestProcessing.Core.Messaging/RequestProcessing.Core.Messaging.csproj" />
+  </ItemGroup>
+</Project>
