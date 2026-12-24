@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RequestProcessing.Core.RemoteCapability.IntegrationTests</RootNamespace>
+    <AssemblyName>RequestProcessing.Core.RemoteCapability.IntegrationTests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../../../Core/RemoteCapability/src/RequestProcessing.Core.RemoteCapability/RequestProcessing.Core.RemoteCapability.csproj" />
+  </ItemGroup>
+</Project>

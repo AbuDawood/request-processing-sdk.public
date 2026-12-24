@@ -1,0 +1,24 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace RequestProcessing.Core.Workflow.SqlServer.Infrastructure.Persistance.ReleaseCatalogDbContext.Configurations;
+
+/// <summary>Maps AdmissionAuthorities in the private Workflow catalog.</summary>
+internal sealed class AdmissionAuthorityConfiguration : IEntityTypeConfiguration<AdmissionAuthority>
+{
+    /// <summary>Applies the scoped keys and storage constraints for AdmissionAuthorities.</summary>
+    /// <param name="builder">Mapping owned by the release catalog context.</param>
+    public void Configure(EntityTypeBuilder<AdmissionAuthority> builder)
+    {
+        builder.Property(x => x.ScopeId).HasMaxLength(161).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
+        builder.Property(x => x.Owner).HasMaxLength(80).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
+        builder.Property(x => x.Actor).HasMaxLength(80).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
+        builder.Property(x => x.Producer).HasMaxLength(80).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
+        builder.Property(x => x.Tenant).HasMaxLength(80).IsUnicode(false).UseCollation("Latin1_General_100_BIN2");
+        builder.HasKey(x => new { x.ScopeId, x.Owner, x.Actor, x.Producer });
+        builder.ToTable("AdmissionAuthorities", table =>
+        {
+            table.HasCheckConstraint("CK_AdmissionAuthority_Revision", "[PermissionRevision] > 0 AND [RuleRevision] > 0");
+        });
+    }
+}

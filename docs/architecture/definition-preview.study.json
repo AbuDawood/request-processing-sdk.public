@@ -1,0 +1,97 @@
+{
+  "format": "authoring-preview.study/1",
+  "purpose": "Expected outcomes for two isolated runs of the synthetic timed review. No engine observations are recorded here.",
+  "definition": "../contracts/workflow/v1/examples/review.json",
+  "catalogue": "../contracts/workflow/v1/examples/catalogue.json",
+  "machine": "human-review@2",
+  "roundStartedAt": "2026-12-14T09:00:00Z",
+  "inputs": [
+    {
+      "at": "2026-12-14T09:00:00Z",
+      "action": "start",
+      "expectedIntent": "route"
+    },
+    {
+      "at": "2026-12-14T09:01:00Z",
+      "action": "reply",
+      "forSlot": "route",
+      "fact": "primaryAssigned",
+      "taskId": "T1",
+      "targetType": "User",
+      "targetRef": "U-1",
+      "assignmentRef": "A-1",
+      "assignedAt": "2026-12-14T09:01:00Z",
+      "roundStartedAt": "2026-12-14T09:00:00Z",
+      "assignmentRevision": 1
+    },
+    {
+      "at": "2026-12-15T15:00:00Z",
+      "action": "advanceClock",
+      "elapsedHours": 30
+    },
+    {
+      "at": "2026-12-16T09:00:00Z",
+      "action": "advanceClock",
+      "elapsedHours": 48
+    },
+    {
+      "at": "2026-12-16T09:00:05Z",
+      "action": "reply",
+      "forSlot": "escalate",
+      "fact": "transferApplied",
+      "taskId": "T1",
+      "targetType": "CandidatePool",
+      "targetRef": "POOL-1",
+      "assignmentRef": "A-2",
+      "assignedAt": "2026-12-16T09:00:05Z",
+      "assignmentRevision": 2
+    }
+  ],
+  "expected": [
+    {
+      "release": "example.timed-review@3",
+      "deadline": "2026-12-15T09:00:00Z",
+      "at30h": {
+        "state": "transferring",
+        "actionable": null,
+        "escalationIntents": 1
+      },
+      "at48h": {
+        "state": "transferring",
+        "actionable": null,
+        "escalationIntents": 1
+      },
+      "afterReply": {
+        "state": "fallback",
+        "actionable": "fallback",
+        "escalationIntents": 1
+      }
+    },
+    {
+      "release": "example.timed-review@4",
+      "deadline": "2026-12-16T09:00:00Z",
+      "at30h": {
+        "state": "primary",
+        "actionable": "primary",
+        "escalationIntents": 0
+      },
+      "at48h": {
+        "state": "transferring",
+        "actionable": null,
+        "escalationIntents": 1
+      },
+      "afterReply": {
+        "state": "fallback",
+        "actionable": "fallback",
+        "escalationIntents": 1
+      }
+    }
+  ],
+  "invalidEdit": {
+    "fixture": "N24",
+    "value": "PT96H",
+    "expectedCode": "policy-violation",
+    "simulationAllowed": false
+  },
+  "effects": "Capture intents only. Each run has private fixture identities. Observe the committed wait before advancing time. The engine must process the due timer once even when its wake is repeated."
+}

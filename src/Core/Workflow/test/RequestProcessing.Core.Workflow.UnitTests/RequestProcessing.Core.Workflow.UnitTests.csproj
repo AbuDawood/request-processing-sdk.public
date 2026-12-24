@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RequestProcessing.Core.Workflow.UnitTests</RootNamespace>
+    <AssemblyName>RequestProcessing.Core.Workflow.UnitTests</AssemblyName>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" PrivateAssets="all" />
+    <ProjectReference Include="../../src/RequestProcessing.Core.Workflow/RequestProcessing.Core.Workflow.csproj" />
+    <ProjectReference Include="../../src/RequestProcessing.Core.Workflow.Triggers/RequestProcessing.Core.Workflow.Triggers.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../../../../docs/architecture/event-delivery.study.json" Link="Fixtures/event-delivery.study.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../../../docs/contracts/workflow/v1/**/*" Link="Fixtures/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

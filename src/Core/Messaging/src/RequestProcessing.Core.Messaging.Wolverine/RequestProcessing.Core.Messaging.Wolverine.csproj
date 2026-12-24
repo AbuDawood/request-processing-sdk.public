@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RequestProcessing.Core.Messaging.Wolverine</RootNamespace>
+    <AssemblyName>RequestProcessing.Core.Messaging.Wolverine</AssemblyName>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RequestProcessing.Core.Workflow.SqlServer.Wolverine" />
+    <InternalsVisibleTo Include="RequestProcessing.Core.Messaging.UnitTests" />
+    <ProjectReference Include="../RequestProcessing.Core.Messaging/RequestProcessing.Core.Messaging.csproj" />
+    <PackageReference Include="WolverineFx.RabbitMQ" Version="6.65.1" />
+    <PackageReference Include="WolverineFx.SqlServer" Version="6.65.1" />
+  </ItemGroup>
+</Project>

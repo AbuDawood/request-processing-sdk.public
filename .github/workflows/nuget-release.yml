@@ -1,0 +1,132 @@
+name: Authorized NuGet release
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: nuget-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: github.event_name == 'pull_request' || (github.ref == 'refs/heads/main' && !github.event.deleted)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}\dotnet
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.101
+      - name: Qualify a prerelease without publishing
+        shell: pwsh
+        run: python -B eng/release.py candidate "$env:RUNNER_TEMP/candidate" --version "1.0.0-ci.$env:GITHUB_RUN_NUMBER.$env:GITHUB_RUN_ATTEMPT"
+
+  qualify:
+    if: >-
+      github.repository == 'AbuDawood/request-processing-sdk.public' &&
+      github.event.repository.private == false && github.ref_protected &&
+      github.event_name == 'push' && github.ref_type == 'tag' &&
+      github.event.deleted == false && github.event.forced == false &&
+      vars.NUGET_APPROVED_RELEASE == format('{0}@{1}', github.ref_name, github.sha)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    outputs:
+      manifest: ${{ steps.proof.outputs.manifest }}
+      artifact: ${{ steps.archives.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}\dotnet
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.101
+      - name: Verify public main and qualify the exact release
+        env:
+          NUGET_APPROVED_RELEASE: ${{ vars.NUGET_APPROVED_RELEASE }}
+        shell: pwsh
+        run: python -B eng/release.py release "$env:RUNNER_TEMP/candidate"
+      - id: proof
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash "$env:RUNNER_TEMP/candidate/artifact/manifest.json" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "manifest=$hash" >> $env:GITHUB_OUTPUT
+      - id: archives
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdk-release-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate/artifact
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: qualify
+    environment: nuget-production
+    if: >-
+      needs.qualify.result == 'success' && vars.NUGET_USER != '' &&
+      github.repository == 'AbuDawood/request-processing-sdk.public' &&
+      github.event.repository.private == false && github.ref_protected &&
+      github.event_name == 'push' && github.ref_type == 'tag' &&
+      github.event.deleted == false && github.event.forced == false &&
+      vars.NUGET_APPROVED_RELEASE == format('{0}@{1}', github.ref_name, github.sha)
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}\dotnet
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.101
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.qualify.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/release
+      - name: Recheck permission, package digests and public prerequisites
+        env:
+          NUGET_APPROVED_RELEASE: ${{ vars.NUGET_APPROVED_RELEASE }}
+          MANIFEST_SHA256: ${{ needs.qualify.outputs.manifest }}
+        shell: pwsh
+        run: python -B eng/release.py verify-release "$env:RUNNER_TEMP/release"
+      - id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Publish the verified set in dependency order
+        shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $folder = "$env:RUNNER_TEMP/release"
+          $manifest = Get-Content -Raw -LiteralPath "$folder/manifest.json" | ConvertFrom-Json
+          foreach ($item in $manifest.packages.PSObject.Properties) {
+            $file = "$folder/packages/$($item.Name).$($manifest.version).nupkg"
+            if ((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash -ne $item.Value.sha256) { throw "Archive changed" }
+            dotnet nuget push $file --source https://api.nuget.org/v3/index.json --no-symbols
+            if ($LASTEXITCODE) { throw "Check registry state before retrying $($item.Name)" }
+          }

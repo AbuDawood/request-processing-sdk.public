@@ -1,0 +1,34 @@
+<Solution>
+  <Folder Name="/Core/" />
+  <Folder Name="/Core/Messaging/" />
+  <Folder Name="/Core/Messaging/src/">
+    <Project Path="Core/Messaging/src/RequestProcessing.Core.Messaging/RequestProcessing.Core.Messaging.csproj" />
+    <Project Path="Core/Messaging/src/RequestProcessing.Core.Messaging.Wolverine/RequestProcessing.Core.Messaging.Wolverine.csproj" />
+  </Folder>
+  <Folder Name="/Core/Messaging/test/">
+    <Project Path="Core/Messaging/test/RequestProcessing.Core.Messaging.UnitTests/RequestProcessing.Core.Messaging.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/Core/RemoteCapability/" />
+  <Folder Name="/Core/RemoteCapability/src/">
+    <Project Path="Core/RemoteCapability/src/RequestProcessing.Core.RemoteCapability/RequestProcessing.Core.RemoteCapability.csproj" />
+    <Project Path="Core/RemoteCapability/src/RequestProcessing.Core.RemoteCapability.Workflow/RequestProcessing.Core.RemoteCapability.Workflow.csproj" />
+  </Folder>
+  <Folder Name="/Core/RemoteCapability/test/">
+    <Project Path="Core/RemoteCapability/test/RequestProcessing.Core.RemoteCapability.UnitTests/RequestProcessing.Core.RemoteCapability.UnitTests.csproj" />
+    <Project Path="Core/RemoteCapability/test/RequestProcessing.Core.RemoteCapability.IntegrationTests/RequestProcessing.Core.RemoteCapability.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/Core/Workflow/" />
+  <Folder Name="/Core/Workflow/src/">
+    <Project Path="Core/Workflow/src/RequestProcessing.Core.Workflow.SqlServer/RequestProcessing.Core.Workflow.SqlServer.csproj" />
+    <Project Path="Core/Workflow/src/RequestProcessing.Core.Workflow/RequestProcessing.Core.Workflow.csproj" />
+    <Project Path="Core/Workflow/src/RequestProcessing.Core.Workflow.Triggers/RequestProcessing.Core.Workflow.Triggers.csproj" />
+    <Project Path="Core/Workflow/src/RequestProcessing.Core.Workflow.SqlServer.Wolverine/RequestProcessing.Core.Workflow.SqlServer.Wolverine.csproj" />
+    <Project Path="Core/Workflow/src/RequestProcessing.Core.Workflow.WorkflowCoreAdapter/RequestProcessing.Core.Workflow.WorkflowCoreAdapter.csproj" />
+  </Folder>
+  <Folder Name="/Core/Workflow/test/">
+    <Project Path="Core/Workflow/test/RequestProcessing.Core.Workflow.UnitTests/RequestProcessing.Core.Workflow.UnitTests.csproj" />
+    <Project Path="Core/Workflow/test/RequestProcessing.Core.Workflow.IntegrationTests/RequestProcessing.Core.Workflow.IntegrationTests.csproj" />
+  </Folder>
+  <Folder Name="/Functional/" />
+  <Project Path="Host/RequestProcessing.Host.csproj" />
+</Solution>

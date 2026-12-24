@@ -1,0 +1,24 @@
+{
+  "format": "workflow-event-wait-examples/1",
+  "synthetic": true,
+  "release": "example.timed-review@3",
+  "runId": "W100",
+  "purpose": "review",
+  "subject": "Q42",
+  "producer": "example-owner",
+  "role": "businessOwner",
+  "signal": "ownerResubmitted",
+  "state": "correction",
+  "wait": {"id":"W7", "visit":3, "correctionId":"C-7", "ownerRevision":11},
+  "event": {"eventId":"E-81", "type":"request.resubmitted.v1", "requestId":"Q42", "correctionId":"C-7", "ownerRevision":12},
+  "cases": [
+    {"id":"E01", "path":"sdk", "deliveries":1, "expected":{"state":"routing", "applied":1, "routeIntents":1, "receipt":"applied"}},
+    {"id":"E02", "path":"subscription", "deliveries":2, "expected":{"state":"routing", "applied":1, "routeIntents":1, "receipt":"applied"}},
+    {"id":"E03", "path":"subscription", "deliveries":1, "providerSubscribed":false, "recoverWorker":true, "expected":{"state":"routing", "applied":1, "routeIntents":1, "receipt":"applied"}},
+    {"id":"E04", "path":"subscription", "deliveries":1, "waitOverride":{"id":"W8", "visit":6, "correctionId":"C-8", "ownerRevision":14}, "expected":{"state":"correction", "applied":0, "routeIntents":0, "receipt":"stale"}},
+    {"id":"E05", "path":"sdk", "deliveries":1, "authenticatedProducer":"unrelated-service", "expected":{"state":"correction", "applied":0, "routeIntents":0, "receipt":"denied"}},
+    {"id":"E06", "path":"subscription", "deliveries":1, "suspended":true, "expected":{"state":"correction", "applied":0, "routeIntents":0, "receipt":"received"}},
+    {"id":"E07", "path":"sdk", "deliveries":1, "eventOverride":{"correctionId":"C-6"}, "expected":{"state":"correction", "applied":0, "routeIntents":0, "receipt":"stale"}},
+    {"id":"E08", "path":"subscription", "deliveries":1, "workers":2, "expected":{"state":"routing", "applied":1, "routeIntents":1, "receipt":"applied"}}
+  ]
+}

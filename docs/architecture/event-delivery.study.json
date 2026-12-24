@@ -1,0 +1,122 @@
+{
+  "description": "Synthetic delivery study. The events are CloudEvents examples. Delivery order may differ across subscribers. The notice inputs represent observed evidence, not four event publications.",
+  "events": [
+    {
+      "specversion": "1.0",
+      "id": "E-101",
+      "source": "urn:example:portal:workflow",
+      "type": "workflow.task-assignment-changed.v1",
+      "subject": "runs/R-17/tasks/T1",
+      "time": "2026-12-14T08:00:02Z",
+      "datacontenttype": "application/json",
+      "scope": "portal",
+      "correlationid": "C-17",
+      "causationid": "Q-17",
+      "data": {
+        "runId": "R-17",
+        "release": "attendance.presence@2",
+        "taskId": "T1",
+        "taskRevision": 1,
+        "assignmentRef": "A-17",
+        "assignmentRevision": 1
+      }
+    },
+    {
+      "specversion": "1.0",
+      "id": "E-102",
+      "source": "urn:example:portal:workflow",
+      "type": "workflow.task-closed.v1",
+      "subject": "runs/R-17/tasks/T1",
+      "time": "2026-12-14T08:15:30Z",
+      "datacontenttype": "application/json",
+      "scope": "portal",
+      "correlationid": "C-17",
+      "causationid": "D-17",
+      "data": {
+        "runId": "R-17",
+        "release": "attendance.presence@2",
+        "taskId": "T1",
+        "taskRevision": 2
+      }
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "example.inbox.v1",
+      "mode": "projection",
+      "scope": "portal",
+      "source": "urn:example:portal:workflow",
+      "types": [
+        "workflow.task-assignment-changed.v1",
+        "workflow.task-closed.v1"
+      ],
+      "deliveryOrder": [
+        "E-101",
+        "E-101",
+        "E-102",
+        "E-101"
+      ],
+      "expected": {
+        "processedIdentities": 2,
+        "latestRevision": 2,
+        "visible": false
+      }
+    },
+    {
+      "id": "ops.task-counts.v1",
+      "mode": "projection",
+      "scope": "portal",
+      "source": "urn:example:portal:workflow",
+      "types": [
+        "workflow.task-assignment-changed.v1",
+        "workflow.task-closed.v1"
+      ],
+      "deliveryOrder": [
+        "E-102",
+        "E-101",
+        "E-102"
+      ],
+      "expected": {
+        "processedIdentities": 2,
+        "latestRevision": 2,
+        "visible": false
+      }
+    }
+  ],
+  "notice": {
+    "scope": "portal",
+    "owner": "attendance",
+    "subject": "M-17",
+    "purpose": "decision-notice",
+    "recipientRef": "P-17",
+    "inputs": [
+      {
+        "evidence": "verified-decision-event",
+        "ownerRevision": 10,
+        "decisionId": "D-17",
+        "result": "rejected"
+      },
+      {
+        "evidence": "verified-direct-reply",
+        "ownerRevision": 10,
+        "decisionId": "D-17",
+        "result": "rejected"
+      },
+      {
+        "evidence": "workflow.run-completed.v1",
+        "runId": "R-17"
+      },
+      {
+        "evidence": "verified-decision-event",
+        "ownerRevision": 10,
+        "decisionId": "D-17",
+        "result": "rejected"
+      }
+    ],
+    "expected": {
+      "outgoingNoticeIntents": 1,
+      "newDecisionCalls": 0,
+      "rebuildNoticeIntents": 0
+    }
+  }
+}

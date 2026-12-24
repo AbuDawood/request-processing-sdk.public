@@ -1,0 +1,362 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Workflow language v1 · draft 02",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "language": {
+      "const": "workflow/1"
+    },
+    "machine": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999999
+        },
+        "start": {
+          "$ref": "#/$defs/name"
+        },
+        "slots": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/binding"
+          }
+        },
+        "interactions": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "states",
+              "authorize",
+              "request"
+            ],
+            "properties": {
+              "states": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/name"
+                }
+              },
+              "authorize": {
+                "$ref": "#/$defs/name"
+              },
+              "request": {
+                "$ref": "#/$defs/name"
+              }
+            }
+          }
+        },
+        "interrupts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/name"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "when": {
+                "$ref": "#/$defs/transitions"
+              }
+            },
+            "required": [
+              "from",
+              "when"
+            ]
+          }
+        },
+        "states": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/state"
+          }
+        },
+        "tasks": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/task"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "start",
+        "states"
+      ]
+    },
+    "releases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/release"
+      }
+    }
+  },
+  "required": [
+    "language",
+    "machine",
+    "releases"
+  ],
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$",
+      "maxLength": 80
+    },
+    "binding": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}@[1-9][0-9]{0,8}$"
+    },
+    "transitions": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/name"
+      }
+    },
+    "state": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "end": {
+              "const": true
+            }
+          },
+          "required": [
+            "end"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/name"
+            },
+            "when": {
+              "$ref": "#/$defs/transitions"
+            },
+            "timers": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "request": {
+                    "$ref": "#/$defs/name"
+                  },
+                  "go": {
+                    "$ref": "#/$defs/name"
+                  }
+                },
+                "required": [
+                  "request"
+                ]
+              }
+            },
+            "task": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "use": {
+                  "$ref": "#/$defs/name"
+                },
+                "assignment": {
+                  "$ref": "#/$defs/name"
+                }
+              },
+              "required": [
+                "use"
+              ]
+            }
+          },
+          "minProperties": 1
+        }
+      ]
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999999
+        },
+        "use": {
+          "$ref": "#/$defs/binding"
+        },
+        "bind": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/binding"
+          }
+        },
+        "timers": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "elapsed": {
+                    "type": "string",
+                    "pattern": "^PT[1-9][0-9]{0,7}[HMS]$"
+                  },
+                  "anchor": {
+                    "$ref": "#/$defs/name"
+                  }
+                },
+                "required": [
+                  "elapsed"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "workingDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3650
+                  },
+                  "calendar": {
+                    "$ref": "#/$defs/binding"
+                  },
+                  "anchor": {
+                    "$ref": "#/$defs/name"
+                  }
+                },
+                "required": [
+                  "workingDays",
+                  "calendar"
+                ]
+              }
+            ]
+          }
+        },
+        "with": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "use"
+      ]
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resolve": {
+          "$ref": "#/$defs/name"
+        },
+        "assignments": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "enum": [
+                  "User",
+                  "CandidatePool"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        },
+        "authorize": {
+          "$ref": "#/$defs/name"
+        },
+        "request": {
+          "$ref": "#/$defs/name"
+        }
+      },
+      "required": [
+        "resolve",
+        "assignments",
+        "actions",
+        "authorize",
+        "request"
+      ]
+    }
+  }
+}

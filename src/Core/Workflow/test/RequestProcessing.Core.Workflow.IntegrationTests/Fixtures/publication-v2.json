@@ -1,0 +1,27 @@
+{
+  "language": "workflow/1",
+  "machine": {
+    "id": "publication",
+    "version": 2,
+    "start": "draft",
+    "states": {
+      "draft": {
+        "when": { "submit": "review" }
+      },
+      "review": {
+        "when": { "revise": "editing", "accept": "published" }
+      },
+      "editing": {
+        "when": { "submit": "review" }
+      },
+      "published": { "end": true }
+    }
+  },
+  "releases": [
+    {
+      "id": "editorial.article",
+      "version": 2,
+      "use": "publication@2"
+    }
+  ]
+}

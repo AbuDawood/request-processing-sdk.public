@@ -1,0 +1,12 @@
+<Project>
+  <Target Name="CheckWorkflowSchemaReferences" BeforeTargets="CoreCompile" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <_WorkflowHostReference Include="@(ReferencePath);@(RuntimeCopyLocalItems)"
+                              Condition="'%(Filename)' == 'Json.More' or '%(Filename)' == 'JsonPointer.Net' or '%(Filename)' == 'JsonSchema.Net'" />
+      <_WorkflowConflict Include="@(_WorkflowHostReference)"
+                         Condition="'%(_WorkflowHostReference.NuGetPackageId)' != 'RequestProcessing.Core.Workflow'" />
+    </ItemGroup>
+    <Error Code="RPS1001" Condition="'@(_WorkflowConflict)' != ''"
+           Text="Workflow already supplies a private schema runtime. Remove the competing reference(s) @(_WorkflowConflict->'%(Filename)'->Distinct(), ', ') or isolate Workflow in a separate application." />
+  </Target>
+</Project>

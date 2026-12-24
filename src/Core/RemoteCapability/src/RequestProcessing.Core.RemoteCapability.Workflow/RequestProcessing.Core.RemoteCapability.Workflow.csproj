@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RequestProcessing.Core.RemoteCapability.Workflow</RootNamespace>
+    <AssemblyName>RequestProcessing.Core.RemoteCapability.Workflow</AssemblyName>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <ProjectReference Include="../../../../Core/RemoteCapability/src/RequestProcessing.Core.RemoteCapability/RequestProcessing.Core.RemoteCapability.csproj" />
+    <ProjectReference Include="../../../../Core/Workflow/src/RequestProcessing.Core.Workflow/RequestProcessing.Core.Workflow.csproj" />
+    <ProjectReference Include="../../../../Core/Workflow/src/RequestProcessing.Core.Workflow.Triggers/RequestProcessing.Core.Workflow.Triggers.csproj" />
+    <ProjectReference Include="../../../../Core/Messaging/src/RequestProcessing.Core.Messaging/RequestProcessing.Core.Messaging.csproj" />
+  </ItemGroup>
+</Project>

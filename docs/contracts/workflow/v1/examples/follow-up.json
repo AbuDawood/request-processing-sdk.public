@@ -1,0 +1,41 @@
+{
+  "language": "workflow/1",
+  "machine": {
+    "id": "follow-up",
+    "version": 1,
+    "start": "waiting",
+    "slots": {
+      "escalate": "follow-up.raise@1"
+    },
+    "states": {
+      "waiting": {
+        "timers": {
+          "deadline": {
+            "request": "escalate"
+          }
+        },
+        "when": {
+          "resolved": "done"
+        }
+      },
+      "done": {
+        "end": true
+      }
+    }
+  },
+  "releases": [
+    {
+      "id": "support.ticket",
+      "version": 1,
+      "use": "follow-up@1",
+      "bind": {
+        "escalate": "support.notify-lead@1"
+      },
+      "timers": {
+        "deadline": {
+          "elapsed": "PT4H"
+        }
+      }
+    }
+  ]
+}
